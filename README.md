@@ -57,6 +57,43 @@ CivicPulse is a modern, full-featured web application for managing civic complai
 - **Similarity Detection:** Cosine Similarity
 - **Spam Detection:** Pattern matching with heuristics
 
+## Architecture
+
+```mermaid
+flowchart LR
+    User["Citizen or admin (browser)"] --> UI["Jinja templates + static JS"]
+    UI -->|"HTTP and fetch /api/*"| APP["Flask app (app.py)"]
+    subgraph srv["Python server"]
+        APP --> MOD["models.py: User, Complaint, AIPrediction, Analytics"]
+        MOD --> DBM["database.py"]
+        APP --> AI["ai_engine.py: AdvancedAIEngine"]
+        AI --> PKL[("models/*.pkl via joblib")]
+    end
+    DBM --> SQL[("SQLite civicpulse.db")]
+    APP --> UP[("static/uploads images")]
+    APP -->|"POST /api/chat"| GROQ["Groq chat completions API"]
+    UI -.->|"CDN assets"| CDN["Bootstrap, Chart.js, Leaflet"]
+```
+
+```mermaid
+sequenceDiagram
+    participant U as Citizen
+    participant F as Flask app.py
+    participant E as AdvancedAIEngine
+    participant D as SQLite
+    U->>F: POST /complaint/new (text, optional image)
+    F->>E: predict_category, predict_priority
+    F->>E: analyze_spam_risk, detect_similar_complaints
+    F->>D: save Complaint and AIPrediction
+    F-->>U: redirect to complaint detail
+```
+
+- **Web app and routes**: `app.py` (page routes, `/api/*` JSON routes, admin routes, `/api/chat`).
+- **Templates and static assets**: `templates/`, `static/js/main.js`, `static/css/style.css`, uploads in `static/uploads/`.
+- **Persistence**: `database.py` (SQLite connection), `models.py` (data access classes), `civicpulse.db`.
+- **AI engine**: `ai_engine.py` (scikit-learn and NLTK; trained models loaded from `models/*.pkl`).
+- **Data utilities**: `data_processor.py`.
+
 ## Installation
 
 ### Prerequisites
