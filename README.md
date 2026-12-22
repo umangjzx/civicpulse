@@ -36,6 +36,9 @@ CivicPulse is a modern, full-featured web application for managing civic complai
 - Comments and discussion threads
 - Admin-to-user communication
 - Email notifications (extensible)
+- In-app notifications API (list, unread count, mark read, mark all read, delete); a notification is created on complaint submission and on admin status updates
+- AI chat assistant (`POST /api/chat`), backed by the Groq chat completions API (requires the `GROQ_API_KEY` environment variable)
+- Admin user management and admin reports pages (with report export)
 
 ## Technology Stack
 
@@ -194,11 +197,22 @@ civicpulse/
 - `GET /admin/complaints` - All complaints management
 - `POST /admin/complaint/<id>/update` - Update complaint status
 - `GET /admin/analytics` - Analytics dashboard
+- `GET /admin/users` - User management
+- `POST /admin/user/<id>/toggle-admin` - Toggle a user's admin role
+- `POST /admin/user/<id>/delete` - Delete a user
+- `GET /admin/reports` - Reports page
+- `GET /admin/reports/export` - Export reports
 
 ### API (JSON)
 - `GET /api/complaints/geojson` - GeoJSON for maps
 - `GET /api/analytics/department-performance` - Department metrics
 - `GET /api/analytics/stats` - General statistics
+- `POST /api/chat` - AI chat assistant (Groq-backed)
+- `GET /api/notifications` - List the user's notifications
+- `GET /api/notifications/unread-count` - Unread notification count
+- `POST /api/notifications/<id>/read` - Mark a notification as read
+- `POST /api/notifications/mark-all-read` - Mark all notifications as read
+- `DELETE /api/notifications/<id>` - Delete a notification
 
 ## Usage Guide
 
@@ -302,7 +316,7 @@ Change port in app.py line 380
 🚀 **Planned Features**
 - Email notifications
 - SMS integration
-- Mobile app
+- Mobile app (`civicpulse-mobile/` is currently only the default Cordova starter template and makes no calls to the API)
 - Multi-language support
 - Advanced reporting
 - Budget tracking
@@ -312,6 +326,12 @@ Change port in app.py line 380
 ## License
 
 MIT License - Open Source
+
+## Repository notes
+
+- `api/index.py` is present but empty (0 bytes).
+- `civicpulse-mobile/` is the unmodified Cordova starter template; it is not a working mobile client.
+- `civicpulse.db`, `models/*.pkl` and `__pycache__/` are committed to the repository.
 
 ## Support
 
